@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sum Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            text-align: center;
+            font-size: 28px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-add {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-add:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-add:active {
+            transform: translateY(0);
+        }
+
+        .btn-clear {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .btn-clear:hover {
+            background: #ee5a52;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.4);
+        }
+
+        .numbers-display {
+            background: #f8f9fa;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            padding: 20px;
+            margin-bottom: 20px;
+            min-height: 60px;
+        }
+
+        .numbers-display h3 {
+            color: #666;
+            font-size: 12px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            letter-spacing: 0.5px;
+        }
+
+        .numbers-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .number-tag {
+            background: #667eea;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .number-tag button {
+            background: transparent;
+            border: none;
+            color: white;
+            cursor: pointer;
+            font-size: 18px;
+            padding: 0;
+            line-height: 1;
+            margin-left: 4px;
+        }
+
+        .number-tag button:hover {
+            opacity: 0.8;
+        }
+
+        .empty-state {
+            color: #999;
+            text-align: center;
+            font-style: italic;
+        }
+
+        .result-section {
+            background: #f0f4ff;
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            border-radius: 6px;
+            text-align: center;
+        }
+
+        .result-label {
+            color: #666;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .result-value {
+            color: #667eea;
+            font-size: 48px;
+            font-weight: bold;
+        }
+
+        .error {
+            background: #ffe0e0;
+            border: 2px solid #ff6b6b;
+            color: #d32f2f;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .error.show {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .success {
+            background: #e0ffe0;
+            border: 2px solid #4caf50;
+            color: #2e7d32;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .success.show {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧮 Sum Calculator</h1>
+
+        <div class="error" id="errorMessage"></div>
+        <div class="success" id="successMessage"></div>
+
+        <div class="input-group">
+            <label for="numberInput">Enter an integer:</label>
+            <input
+                type="number"
+                id="numberInput"
+                placeholder="Enter a number and click Add"
+                step="1"
+            />
+        </div>
+
+        <div class="button-group">
+            <button class="btn-add" onclick="addNumber()">Add Number</button>
+            <button class="btn-clear" onclick="clearAll()">Clear All</button>
+        </div>
+
+        <div class="numbers-display">
+            <h3>Numbers Added</h3>
+            <div class="numbers-list" id="numbersList">
+                <span class="empty-state">No numbers added yet</span>
+            </div>
+        </div>
+
+        <div class="result-section">
+            <div class="result-label">Total Sum</div>
+            <div class="result-value" id="resultValue">0</div>
+        </div>
+    </div>
+
+    <script>
+        let numbers = [];
+        const numberInput = document.getElementById("numberInput");
+        const numbersList = document.getElementById("numbersList");
+        const resultValue = document.getElementById("resultValue");
+        const errorMessage = document.getElementById("errorMessage");
+        const successMessage = document.getElementById("successMessage");
+
+        // Allow Enter key to add numbers
+        numberInput.addEventListener("keypress", (event) => {
+            if (event.key === "Enter") {
+                addNumber();
+            }
+        });
+
+        function addNumber() {
+            const value = numberInput.value.trim();
+
+            if (value === "") {
+                showError("Please enter a number");
+                return;
+            }
+
+            const num = parseInt(value, 10);
+            if (isNaN(num)) {
+                showError("Invalid input. Please enter a whole number");
+                return;
+            }
+
+            numbers.push(num);
+            numberInput.value = "";
+            numberInput.focus();
+            updateDisplay();
+            showSuccess(`Added ${num} to the list`);
+        }
+
+        function removeNumber(index) {
+            const removed = numbers[index];
+            numbers.splice(index, 1);
+            updateDisplay();
+            showSuccess(`Removed ${removed} from the list`);
+        }
+
+        function clearAll() {
+            if (numbers.length === 0) {
+                showError("No numbers to clear");
+                return;
+            }
+            numbers = [];
+            updateDisplay();
+            showSuccess("All numbers cleared");
+        }
+
+        async function updateDisplay() {
+            if (numbers.length === 0) {
+                numbersList.innerHTML = "<span class='empty-state'>No numbers added yet</span>";
+                resultValue.textContent = "0";
+                return;
+            }
+
+            // Call the backend API
+            try {
+                const response = await fetch("/api/sum", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({ numbers: numbers }),
+                });
+
+                if (!response.ok) {
+                    throw new Error("Failed to calculate sum");
+                }
+
+                const data = await response.json();
+
+                // Update numbers display
+                numbersList.innerHTML = data.numbers
+                    .map(
+                        (num, index) =>
+                            `<span class="number-tag">
+                                ${num}
+                                <button onclick="removeNumber(${index})">&times;</button>
+                            </span>`
+                    )
+                    .join("");
+
+                // Update result
+                resultValue.textContent = data.result;
+            } catch (error) {
+                showError("Error calculating sum: " + error.message);
+            }
+        }
+
+        function showError(message) {
+            errorMessage.textContent = message;
+            errorMessage.classList.add("show");
+            setTimeout(() => {
+                errorMessage.classList.remove("show");
+            }, 3000);
+        }
+
+        function showSuccess(message) {
+            successMessage.textContent = message;
+            successMessage.classList.add("show");
+            setTimeout(() => {
+                successMessage.classList.remove("show");
+            }, 2000);
+        }
+
+        // Initialize on page load
+        updateDisplay();
+    </script>
+</body>
+</html>

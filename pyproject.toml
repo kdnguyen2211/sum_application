@@ -1,0 +1,16 @@
+[project]
+name = "sum-application"
+version = "0.1.0"
+description = "A simple sum calculator web application"
+requires-python = ">=3.9"
+dependencies = [
+    "fastapi==0.104.1",
+    "uvicorn==0.24.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.uv]
+dev-dependencies = []
