@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sum Calculator</title>
+    <title>Sum & Multiply Calculator</title>
     <style>
         * {
             margin: 0;
@@ -19,6 +19,8 @@
             justify-content: center;
             align-items: center;
             padding: 20px;
+            gap: 20px;
+            flex-wrap: wrap;
         }
 
         .container {
@@ -28,6 +30,7 @@
             padding: 40px;
             max-width: 500px;
             width: 100%;
+            margin: 10px;
         }
 
         h1 {
@@ -224,10 +227,33 @@
             display: block;
             animation: slideIn 0.3s ease;
         }
+
+        /* Multiply-specific styles */
+        .multiply-container .btn-add {
+            background: #f59e0b;
+        }
+
+        .multiply-container .btn-add:hover {
+            background: #d97706;
+            box-shadow: 0 5px 15px rgba(245, 158, 11, 0.4);
+        }
+
+        .multiply-container .number-tag {
+            background: #f59e0b;
+        }
+
+        .multiply-container .result-section {
+            background: #fffbeb;
+            border-left-color: #f59e0b;
+        }
+
+        .multiply-container .result-value {
+            color: #f59e0b;
+        }
     </style>
 </head>
 <body>
-    <div class="container">
+    <div class="container sum-container">
         <h1>🧮 Sum Calculator</h1>
 
         <div class="error" id="errorMessage"></div>
@@ -258,6 +284,40 @@
         <div class="result-section">
             <div class="result-label">Total Sum</div>
             <div class="result-value" id="resultValue">0</div>
+        </div>
+    </div>
+
+    <div class="container multiply-container">
+        <h1>✖️ Multiply Calculator</h1>
+
+        <div class="error" id="mulErrorMessage"></div>
+        <div class="success" id="mulSuccessMessage"></div>
+
+        <div class="input-group">
+            <label for="mulNumberInput">Enter an integer:</label>
+            <input
+                type="number"
+                id="mulNumberInput"
+                placeholder="Enter a number and click Add"
+                step="1"
+            />
+        </div>
+
+        <div class="button-group">
+            <button class="btn-add" onclick="mulAddNumber()">Add Number</button>
+            <button class="btn-clear" onclick="mulClearAll()">Clear All</button>
+        </div>
+
+        <div class="numbers-display">
+            <h3>Numbers Added</h3>
+            <div class="numbers-list" id="mulNumbersList">
+                <span class="empty-state">No numbers added yet</span>
+            </div>
+        </div>
+
+        <div class="result-section">
+            <div class="result-label">Total Product</div>
+            <div class="result-value" id="mulResultValue">0</div>
         </div>
     </div>
 
@@ -373,6 +433,114 @@
 
         // Initialize on page load
         updateDisplay();
+
+        // ===== Multiply Calculator =====
+        let mulNumbers = [];
+        const mulNumberInput = document.getElementById("mulNumberInput");
+        const mulNumbersList = document.getElementById("mulNumbersList");
+        const mulResultValue = document.getElementById("mulResultValue");
+        const mulErrorMessage = document.getElementById("mulErrorMessage");
+        const mulSuccessMessage = document.getElementById("mulSuccessMessage");
+
+        mulNumberInput.addEventListener("keypress", (event) => {
+            if (event.key === "Enter") {
+                mulAddNumber();
+            }
+        });
+
+        function mulAddNumber() {
+            const value = mulNumberInput.value.trim();
+
+            if (value === "") {
+                mulShowError("Please enter a number");
+                return;
+            }
+
+            const num = parseInt(value, 10);
+            if (isNaN(num)) {
+                mulShowError("Invalid input. Please enter a whole number");
+                return;
+            }
+
+            mulNumbers.push(num);
+            mulNumberInput.value = "";
+            mulNumberInput.focus();
+            mulUpdateDisplay();
+            mulShowSuccess(`Added ${num} to the list`);
+        }
+
+        function mulRemoveNumber(index) {
+            const removed = mulNumbers[index];
+            mulNumbers.splice(index, 1);
+            mulUpdateDisplay();
+            mulShowSuccess(`Removed ${removed} from the list`);
+        }
+
+        function mulClearAll() {
+            if (mulNumbers.length === 0) {
+                mulShowError("No numbers to clear");
+                return;
+            }
+            mulNumbers = [];
+            mulUpdateDisplay();
+            mulShowSuccess("All numbers cleared");
+        }
+
+        async function mulUpdateDisplay() {
+            if (mulNumbers.length === 0) {
+                mulNumbersList.innerHTML = "<span class='empty-state'>No numbers added yet</span>";
+                mulResultValue.textContent = "0";
+                return;
+            }
+
+            try {
+                const response = await fetch("/api/multiply", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({ numbers: mulNumbers }),
+                });
+
+                if (!response.ok) {
+                    throw new Error("Failed to calculate product");
+                }
+
+                const data = await response.json();
+
+                mulNumbersList.innerHTML = data.numbers
+                    .map(
+                        (num, index) =>
+                            `<span class="number-tag">
+                                ${num}
+                                <button onclick="mulRemoveNumber(${index})">&times;</button>
+                            </span>`
+                    )
+                    .join("");
+
+                mulResultValue.textContent = data.result;
+            } catch (error) {
+                mulShowError("Error calculating product: " + error.message);
+            }
+        }
+
+        function mulShowError(message) {
+            mulErrorMessage.textContent = message;
+            mulErrorMessage.classList.add("show");
+            setTimeout(() => {
+                mulErrorMessage.classList.remove("show");
+            }, 3000);
+        }
+
+        function mulShowSuccess(message) {
+            mulSuccessMessage.textContent = message;
+            mulSuccessMessage.classList.add("show");
+            setTimeout(() => {
+                mulSuccessMessage.classList.remove("show");
+            }, 2000);
+        }
+
+        mulUpdateDisplay();
     </script>
 </body>
 </html>

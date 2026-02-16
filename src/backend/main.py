@@ -2,15 +2,24 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
+from functools import reduce
+import operator
 import os
 
-app = FastAPI(title="Sum Calculator Application")
+app = FastAPI(title="Sum & Multiply Calculator Application")
 
 # Request/Response models
 class SumRequest(BaseModel):
     numbers: list[int]
 
 class SumResponse(BaseModel):
+    numbers: list[int]
+    result: int
+
+class MultiplyRequest(BaseModel):
+    numbers: list[int]
+
+class MultiplyResponse(BaseModel):
     numbers: list[int]
     result: int
 
@@ -28,6 +37,21 @@ async def calculate_sum(request: SumRequest) -> SumResponse:
     """
     result = sum(request.numbers)
     return SumResponse(numbers=request.numbers, result=result)
+
+# API endpoint for multiply calculation
+@app.post("/api/multiply")
+async def calculate_multiply(request: MultiplyRequest) -> MultiplyResponse:
+    """
+    Calculate the product of provided integers.
+    
+    Args:
+        request: A JSON body with a list of integers
+        
+    Returns:
+        The list of numbers and their product
+    """
+    result = reduce(operator.mul, request.numbers, 1)
+    return MultiplyResponse(numbers=request.numbers, result=result)
 
 # Serve the frontend
 frontend_path = os.path.join(os.path.dirname(__file__), "../frontend")
